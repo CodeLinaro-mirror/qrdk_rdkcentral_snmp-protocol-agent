@@ -2096,6 +2096,7 @@ CcspUtilDMFilterToNamespace
 
 	if( pStrEqual[0] != '0')
         {
+			//check
             rc = strcpy_s(pValue,sizeof(pValue), pStrEqual);
             if(rc != EOK)
              {
