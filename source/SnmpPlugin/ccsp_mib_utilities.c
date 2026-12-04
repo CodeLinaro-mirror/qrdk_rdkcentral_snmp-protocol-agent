@@ -2070,6 +2070,7 @@ CcspUtilDMFilterToNamespace
 
 	if ( !pStrEqual)
     {
+        AnscTraceWarning(("%s: no '=' found in filter '%s'\n", __FUNCTION__, pDMFilter));
         return insNumber;
     }
 
@@ -2101,6 +2102,7 @@ CcspUtilDMFilterToNamespace
             if(rc != EOK)
              {
 	          ERR_CHK(rc);
+	          AnscTraceWarning(("%s: strcpy_s failed for value '%s'\n", __FUNCTION__, pStrEqual));
 	          goto EXIT;
               }
         }
@@ -2124,6 +2126,7 @@ CcspUtilDMFilterToNamespace
                  if(rc < EOK)
                  {
                    ERR_CHK(rc);
+                   AnscTraceWarning(("%s: sprintf_s failed for ins %u\n", __FUNCTION__, insArray[i]));
                    goto EXIT;
                  }
 
@@ -2178,6 +2181,11 @@ EXIT:
 	if( insArray)
 	{
 		free(insArray);
+	}
+
+	if( insNumber != 0)
+	{
+		AnscTraceInfo(("%s: resolved instance number %lu\n", __FUNCTION__, insNumber));
 	}
 
 	return insNumber;
