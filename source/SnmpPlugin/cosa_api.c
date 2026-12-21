@@ -193,9 +193,13 @@ BOOL Cosa_SetParamValuesNoCommit
     {
         CcspTraceInfo(("RDKB_SNMP : SNMP SET called for param '%s'\n",val->parameterName));
     }
-    else
+    else if(val->parameterValue != NULL)
     {
         CcspTraceInfo(("RDKB_SNMP : SNMP SET called for param '%s' with value '%s'\n",val->parameterName,val->parameterValue)); 
+    }
+    else
+    {
+        CcspTraceInfo(("RDKB_SNMP : SNMP SET called for param '%s' with NULL value\n",val->parameterName));
     }
 
     if(strcmp(val->parameterName, "Device.DeviceInfo.X_RDKCENTRAL-COM_FirmwareDownloadAndFactoryReset") == 0)

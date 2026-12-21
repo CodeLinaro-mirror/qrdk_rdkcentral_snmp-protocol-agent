@@ -963,7 +963,10 @@ handleL2ogreSourceIf(
                 req->processed = 1;
                 /* request->processed will be reset in every step by netsnmp_call_handlers */
             }else if (subid == L2ogreSourceIfEnabled_lastOid) {
-                if (*(vb->val.integer) != 1 && *(vb->val.integer) != 2) {
+                if ((retval=netsnmp_check_vb_type(req->requestvb, ASN_INTEGER))!=SNMP_ERR_NOERROR){
+                    netsnmp_set_request_error(reqinfo, req, retval);
+                } else if (vb->val.integer != NULL && 
+                           *(vb->val.integer) != 1 && *(vb->val.integer) != 2) {
                     netsnmp_request_set_error(req, SNMP_ERR_BADVALUE);
                     retval = SNMP_ERR_BADVALUE;
                 }
@@ -988,10 +991,15 @@ handleL2ogreSourceIf(
                     netsnmp_request_set_error(req, SNMP_ERR_GENERR);
                     retval = SNMP_ERR_GENERR;
                 }else if (subid == L2ogreSourceIfEnabled_lastOid) {
-                    status = hotspot_set_if_enabled(index, *(vb->val.integer));
-                    req->processed = 1;
+                    if (vb->type == ASN_INTEGER && vb->val.integer != NULL) {
+                        status = hotspot_set_if_enabled(index, *(vb->val.integer));
+                        req->processed = 1;
 
-                    if (FALSE == status) {
+                        if (FALSE == status) {
+                            netsnmp_request_set_error(req, SNMP_ERR_GENERR);
+                            retval = SNMP_ERR_GENERR;
+                        }
+                    } else {
                         netsnmp_request_set_error(req, SNMP_ERR_GENERR);
                         retval = SNMP_ERR_GENERR;
                     }

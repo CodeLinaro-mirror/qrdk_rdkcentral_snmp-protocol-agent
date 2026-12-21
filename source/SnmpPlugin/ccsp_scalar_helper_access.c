@@ -353,7 +353,22 @@ scalarGroupSetReserve2
 			}
 #endif
 			/* parse MIB value to DM value */
-			CcspUtilMIBValueToDM(pMapping, (void*)&pValueArray[uCount], requestvb);
+			if(!CcspUtilMIBValueToDM(pMapping, (void*)&pValueArray[uCount], requestvb))
+			{
+				AnscTraceError(("Failed to convert MIB value to DM value for OID %s\n", pMapping->MibInfo.pOidString));
+				/* free the memory allocated so far */
+				if( pValueArray != NULL)
+				{
+					for( i = 0; i < (int)uCount; i ++)
+					{
+						if( pValueArray[i].parameterValue != NULL) AnscFreeMemory(pValueArray[i].parameterValue);
+						if( pValueArray[i].parameterName != NULL) AnscFreeMemory(pValueArray[i].parameterName);
+					}
+					if( pValueArray[uCount].parameterName != NULL) AnscFreeMemory(pValueArray[uCount].parameterName);
+					AnscFreeMemory(pValueArray);
+				}
+				return SNMP_ERR_BADVALUE;
+			}
 
 			/*
 		    AnscTraceFlow

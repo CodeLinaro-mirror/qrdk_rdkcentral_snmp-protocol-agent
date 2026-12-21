@@ -354,9 +354,9 @@ NtpServer_RefreshCache(netsnmp_tdata *table)
 //-----------------------------------------------------------------------------------
 struct PortMode 
 {
+    CCSP_CLEAN_MIB_VAL_QUEUE_FUN_PTR CleanMibValueQueueFunctionPtr;
     int     ins;            /* instance number */
     long    bValue;      /*Value for XHS mode*/
-    CCSP_CLEAN_MIB_VAL_QUEUE_FUN_PTR CleanMibValueQueueFunctionPtr;
     /* for extension */
 };
 

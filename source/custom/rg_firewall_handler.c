@@ -829,6 +829,8 @@ int handleFwPortFilter(
         subid = vb->name[vb->name_length - 2];
 
         if(subid == saRgFwPortFilterRowstatus_lastOid &&
+           reqinfo->mode != MODE_GET && reqinfo->mode != MODE_GETNEXT &&
+           vb->type == ASN_INTEGER && vb->val.integer != NULL &&
            (*(vb->val.integer) == 4 || *(vb->val.integer) == 5)){
             // CreateAndWait or CreateAndGo let framework handle
         }else{
@@ -942,6 +944,8 @@ int handleFwMacFilter(
         subid = vb->name[vb->name_length - 2];
 
         if(subid == saRgFwMacFilterRowstatus_lastOid &&
+           reqinfo->mode != MODE_GET && reqinfo->mode != MODE_GETNEXT &&
+           vb->type == ASN_INTEGER && vb->val.integer != NULL &&
            (*(vb->val.integer) == 4 || *(vb->val.integer) == 5)){
             // CreateAndWait or CreateAndGo let framework handle
         }else{
@@ -1054,7 +1058,8 @@ int handleFwMacFilter(
                     request->processed = 1;
                 }//else comma string use framework
             }else if(subid == saRgFwMacFilterRowstatus_lastOid){
-                if(*(vb->val.integer) == 4) { // CreateAndGo
+                if(vb->type == ASN_INTEGER && vb->val.integer != NULL && 
+                   *(vb->val.integer) == 4) { // CreateAndGo
                     netsnmp_set_request_error(reqinfo, request, SNMP_ERR_INCONSISTENTVALUE);
                     request->processed = 1;
                 }
@@ -1071,7 +1076,9 @@ int handleFwMacFilter(
                 PCCSP_TABLE_ENTRY pEntry;
 
                 // set .Type when CreateAndWait
-                if(subid == saRgFwMacFilterRowstatus_lastOid && *(vb->val.integer) == 5) {
+                if(subid == saRgFwMacFilterRowstatus_lastOid && 
+                   vb->type == ASN_INTEGER && vb->val.integer != NULL && 
+                   *(vb->val.integer) == 5) {
                     pEntry = (PCCSP_TABLE_ENTRY)netsnmp_tdata_extract_entry(request);
                     if(pEntry) {
                         ins = pEntry->IndexValue[0].Value.iValue;
@@ -1131,6 +1138,8 @@ int handleFwUrlKeywordFilter(
         subid = vb->name[vb->name_length - 2];
 
         if(subid == saRgFwUrlFilterRowstatus_lastOid &&
+           reqinfo->mode != MODE_GET && reqinfo->mode != MODE_GETNEXT &&
+           vb->type == ASN_INTEGER && vb->val.integer != NULL &&
            (*(vb->val.integer) == 4 || *(vb->val.integer) == 5)){
             // CreateAndWait or CreateAndGo let framework handle
         }else{
@@ -1574,7 +1583,7 @@ commit_trusted_user_entry(struct trusted_user_entry *pUserEntry, const char *ip)
 
             pValueArray[i].parameterName = AnscCloneString(dm);
             pValueArray[i].type = ccsp_boolean;
-            pValueArray[i].parameterValue = (char *)trust[BLOCK];
+            pValueArray[i].parameterValue = AnscCloneString(trust[BLOCK]);
         }
     }else{ // add trusted user
         if(pUserEntry->policy == PORT) {
@@ -1601,7 +1610,7 @@ commit_trusted_user_entry(struct trusted_user_entry *pUserEntry, const char *ip)
 
             pValueArray[2].parameterName = AnscCloneString(dm);
             pValueArray[2].type = ccsp_boolean;
-            pValueArray[2].parameterValue = (char *)trust[BLOCK];
+            pValueArray[2].parameterValue = AnscCloneString(trust[BLOCK]);
 
           rc =   sprintf_s(dm, sizeof(dm), TRUSTED_USER_TRUST, policy[PORT], pUserEntry->ins[PORT-1]);
            if(rc < EOK)
@@ -1626,7 +1635,7 @@ commit_trusted_user_entry(struct trusted_user_entry *pUserEntry, const char *ip)
 
             pValueArray[3].parameterName = AnscCloneString(dm);
             pValueArray[3].type = ccsp_boolean;
-            pValueArray[3].parameterValue = (char *)trust[PERMIT];
+            pValueArray[3].parameterValue = AnscCloneString(trust[PERMIT]);
 
         }else if(pUserEntry->policy == URLKEYWORD){
           rc =   sprintf_s(dm, sizeof(dm), TRUSTED_USER_TRUST, policy[URLKEYWORD], pUserEntry->ins[URLKEYWORD-1]);
@@ -1652,7 +1661,7 @@ commit_trusted_user_entry(struct trusted_user_entry *pUserEntry, const char *ip)
 
             pValueArray[2].parameterName = AnscCloneString(dm);
             pValueArray[2].type = ccsp_boolean;
-            pValueArray[2].parameterValue = (char *)trust[PERMIT];
+            pValueArray[2].parameterValue = AnscCloneString(trust[PERMIT]);
 
            rc =  sprintf_s(dm, sizeof(dm), TRUSTED_USER_TRUST, policy[PORT], pUserEntry->ins[PORT-1]);
             if(rc < EOK)
@@ -1677,7 +1686,7 @@ commit_trusted_user_entry(struct trusted_user_entry *pUserEntry, const char *ip)
 
             pValueArray[3].parameterName = AnscCloneString(dm);
             pValueArray[3].type = ccsp_boolean;
-            pValueArray[3].parameterValue = (char *)trust[BLOCK];
+            pValueArray[3].parameterValue = AnscCloneString(trust[BLOCK]);
         }else {
             for(i=PORT; i<4; i++) {
                 rc = sprintf_s(dm, sizeof(dm), TRUSTED_USER_TRUST, policy[i-PORT+1], pUserEntry->ins[i-PORT]);
@@ -1703,7 +1712,7 @@ commit_trusted_user_entry(struct trusted_user_entry *pUserEntry, const char *ip)
 
                 pValueArray[i].parameterName = AnscCloneString(dm);
                 pValueArray[i].type = ccsp_boolean;
-                pValueArray[i].parameterValue = (char *)trust[PERMIT];
+                pValueArray[i].parameterValue = AnscCloneString(trust[PERMIT]);
             }
         }
     }

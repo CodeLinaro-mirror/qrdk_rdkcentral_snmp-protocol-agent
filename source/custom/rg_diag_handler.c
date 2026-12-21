@@ -70,10 +70,10 @@ int handleipv4PingServerList(
         subid = vb->name[vb->name_length - 2];
         
         printf(" **** handleipv4PingServerList subid is %lu ************ \n",subid);
-        
-        printf(" **** handleipv4PingServerList req is %ld ************ \n",*(vb->val.integer));
 
         if(subid == saRgSelfHealIpv4PingServerRowstatus_lastOid &&
+           reqinfo->mode != MODE_GET && reqinfo->mode != MODE_GETNEXT &&
+           vb->type == ASN_INTEGER && vb->val.integer != NULL &&
            (*(vb->val.integer) == 4 || *(vb->val.integer) == 5)){
             // CreateAndWait or CreateAndGo let framework handle
         }else{
@@ -92,7 +92,7 @@ int handleipv4PingServerList(
                 snmp_set_var_typed_value(request->requestvb, (u_char)ASN_INTEGER, (u_char *)&rowstatus, sizeof(rowstatus));
                 request->processed = 1;
             }
-        break;
+            break;
 
         case MODE_SET_RESERVE1:
             
@@ -136,6 +136,8 @@ int handleipv6PingServerList(
         subid = vb->name[vb->name_length - 2];
 
         if(subid == saRgSelfHealIpv6PingServerRowstatus_lastOid &&
+           reqinfo->mode != MODE_GET && reqinfo->mode != MODE_GETNEXT &&
+           vb->type == ASN_INTEGER && vb->val.integer != NULL &&
            (*(vb->val.integer) == 4 || *(vb->val.integer) == 5)){
             // CreateAndWait or CreateAndGo let framework handle
         }else{
@@ -154,7 +156,7 @@ int handleipv6PingServerList(
                 snmp_set_var_typed_value(request->requestvb, (u_char)ASN_INTEGER, (u_char *)&rowstatus, sizeof(rowstatus));
                 request->processed = 1;
             }
-        break;
+            break;
 
         case MODE_SET_RESERVE1:
             

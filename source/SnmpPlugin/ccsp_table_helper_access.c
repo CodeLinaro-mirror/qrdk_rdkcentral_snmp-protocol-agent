@@ -367,7 +367,15 @@ tableGroupSetReserve2
 					pMibValueObj->BackValue.pBuffer = pMibValueObj->Value.pBuffer;
 					pMibValueObj->uBackSize         = pMibValueObj->uSize;
 
-					pMibValueObj->Value.pBuffer     = AnscCloneString((char*)requestvb->val.string);
+					pMibValueObj->Value.pBuffer     = (char*)AnscAllocateMemory(requestvb->val_len + 1);
+					if( pMibValueObj->Value.pBuffer != NULL)
+					{
+						if(requestvb->val_len > 0)
+						{
+							AnscCopyMemory(pMibValueObj->Value.pBuffer, requestvb->val.string, requestvb->val_len);
+						}
+						((char*)pMibValueObj->Value.pBuffer)[requestvb->val_len] = '\0';
+					}
 					pMibValueObj->uSize             = requestvb->val_len;
 				}
 				else if( pMapping->MibInfo.uType == ASN_BIT_STR)
@@ -390,7 +398,22 @@ tableGroupSetReserve2
 			}
 
 			/* parse MIB value to DM value */
-			CcspUtilMIBValueToDM(pMapping, (void*)&pValueArray[uCount], request->requestvb);
+			if(!CcspUtilMIBValueToDM(pMapping, (void*)&pValueArray[uCount], request->requestvb))
+			{
+				AnscTraceError(("Failed to convert MIB value to DM value for OID %s\n", pMapping->MibInfo.pOidString));
+				/* free the memory allocated so far */
+				if( pValueArray != NULL)
+				{
+					for( i = 0; i < (int)uCount; i ++)
+					{
+						if( pValueArray[i].parameterValue != NULL) AnscFreeMemory(pValueArray[i].parameterValue);
+						if( pValueArray[i].parameterName != NULL) AnscFreeMemory(pValueArray[i].parameterName);
+					}
+					if( pValueArray[uCount].parameterName != NULL) AnscFreeMemory(pValueArray[uCount].parameterName);
+					AnscFreeMemory(pValueArray);
+				}
+				return SNMP_ERR_BADVALUE;
+			}
 			pThisObject->bBackground |= pMapping->Mapping.backgroundCommit;
 			CcspTraceDebug(("!!!!!Background commit %d (table)\n",pThisObject->bBackground));
 			uCount ++;
