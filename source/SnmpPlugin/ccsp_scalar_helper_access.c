@@ -355,7 +355,7 @@ scalarGroupSetReserve2
 			/* parse MIB value to DM value */
 			if(!CcspUtilMIBValueToDM(pMapping, (void*)&pValueArray[uCount], requestvb))
 			{
-				AnscTraceError(("Failed to convert MIB value to DM value for OID %s\n", pMapping->MibInfo.pOidString));
+				AnscTraceError(("Failed to convert MIB value to DM value for last OID %lu\n", pMapping->MibInfo.uLastOid));
 				/* free the memory allocated so far */
 				if( pValueArray != NULL)
 				{
