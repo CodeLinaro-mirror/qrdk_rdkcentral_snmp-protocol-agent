@@ -1583,7 +1583,7 @@ commit_trusted_user_entry(struct trusted_user_entry *pUserEntry, const char *ip)
 
             pValueArray[i].parameterName = AnscCloneString(dm);
             pValueArray[i].type = ccsp_boolean;
-            pValueArray[i].parameterValue = AnscCloneString(trust[BLOCK]);
+            pValueArray[i].parameterValue = AnscCloneString((char *)trust[BLOCK]);
         }
     }else{ // add trusted user
         if(pUserEntry->policy == PORT) {
@@ -1610,7 +1610,7 @@ commit_trusted_user_entry(struct trusted_user_entry *pUserEntry, const char *ip)
 
             pValueArray[2].parameterName = AnscCloneString(dm);
             pValueArray[2].type = ccsp_boolean;
-            pValueArray[2].parameterValue = AnscCloneString(trust[BLOCK]);
+            pValueArray[2].parameterValue = AnscCloneString((char *)trust[BLOCK]);
 
           rc =   sprintf_s(dm, sizeof(dm), TRUSTED_USER_TRUST, policy[PORT], pUserEntry->ins[PORT-1]);
            if(rc < EOK)
@@ -1635,7 +1635,7 @@ commit_trusted_user_entry(struct trusted_user_entry *pUserEntry, const char *ip)
 
             pValueArray[3].parameterName = AnscCloneString(dm);
             pValueArray[3].type = ccsp_boolean;
-            pValueArray[3].parameterValue = AnscCloneString(trust[PERMIT]);
+            pValueArray[3].parameterValue = AnscCloneString((char *)trust[PERMIT]);
 
         }else if(pUserEntry->policy == URLKEYWORD){
           rc =   sprintf_s(dm, sizeof(dm), TRUSTED_USER_TRUST, policy[URLKEYWORD], pUserEntry->ins[URLKEYWORD-1]);
@@ -1661,7 +1661,7 @@ commit_trusted_user_entry(struct trusted_user_entry *pUserEntry, const char *ip)
 
             pValueArray[2].parameterName = AnscCloneString(dm);
             pValueArray[2].type = ccsp_boolean;
-            pValueArray[2].parameterValue = AnscCloneString(trust[PERMIT]);
+            pValueArray[2].parameterValue = AnscCloneString((char *)trust[PERMIT]);
 
            rc =  sprintf_s(dm, sizeof(dm), TRUSTED_USER_TRUST, policy[PORT], pUserEntry->ins[PORT-1]);
             if(rc < EOK)
@@ -1686,7 +1686,7 @@ commit_trusted_user_entry(struct trusted_user_entry *pUserEntry, const char *ip)
 
             pValueArray[3].parameterName = AnscCloneString(dm);
             pValueArray[3].type = ccsp_boolean;
-            pValueArray[3].parameterValue = AnscCloneString(trust[BLOCK]);
+            pValueArray[3].parameterValue = AnscCloneString((char *)trust[BLOCK]);
         }else {
             for(i=PORT; i<4; i++) {
                 rc = sprintf_s(dm, sizeof(dm), TRUSTED_USER_TRUST, policy[i-PORT+1], pUserEntry->ins[i-PORT]);
@@ -1712,7 +1712,7 @@ commit_trusted_user_entry(struct trusted_user_entry *pUserEntry, const char *ip)
 
                 pValueArray[i].parameterName = AnscCloneString(dm);
                 pValueArray[i].type = ccsp_boolean;
-                pValueArray[i].parameterValue = AnscCloneString(trust[PERMIT]);
+                pValueArray[i].parameterValue = AnscCloneString((char *)trust[PERMIT]);
             }
         }
     }
